@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão de Imóveis - Iago Silva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 1rem 2rem;
+            text-decoration: none;
+            color: #333;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: #f8f9fa;
+            border-left-color: #3498db;
+            color: #3498db;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: #666;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .content-area {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+        }
+
+        .list-item {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .item-info p {
+            color: #666;
+            margin: 0;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+                padding: 1rem 0;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            
+            .nav-item:hover, .nav-item.active {
+                border-left: none;
+                border-bottom-color: #3498db;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            🏠 Gestão Imóveis
+        </div>
+        <div>Iago Silva</div>
+    </div>
+
+    <div class="container">
+        <nav class="sidebar">
+            <a href="#" class="nav-item active" data-page="dashboard">📊 Dashboard</a>
+            <a href="#" class="nav-item" data-page="properties">🏠 Propriedades</a>
+            <a href="#" class="nav-item" data-page="clients">👥 Clientes</a>
+            <a href="#" class="nav-item" data-page="contracts">📋 Contratos</a>
+            <a href="#" class="nav-item" data-page="maintenance">🔧 Manutenções</a>
+            <a href="#" class="nav-item" data-page="reports">📊 Relatórios</a>
+        </nav>
+
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Visão geral do sistema</p>
+                </div>
+                <div class="content-area">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <h3>Erro ao carregar dados do dashboard</h3>
+                        <p>Verifique sua conexão e tente novamente</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Properties Page -->
+            <div id="properties-page" class="page" style="display: none;">
+                <div class="page-header">
+                    <h1 class="page-title">Propriedades</h1>
+                    <p class="page-subtitle">Gerencie seu portfólio de imóveis</p>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="openPropertyModal()">+ Nova Propriedade</button>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" class="form-control" placeholder="Buscar propriedades..." style="flex: 1; min-width: 200px;">
+                    <select class="form-control">
+                        <option>Todos os Status</option>
+                        <option>Alugado</option>
+                        <option>Não Alugado</option>
+                        <option>À Venda</option>
+                        <option>Em Negociação</option>
+                        <option>Manutenção</option>
+                        <option>Vazio</option>
+                    </select>
+                    <select class="form-control">
+                        <option>Todos os Tipos</option>
+                        <option>Imóvel</option>
+                        <option>Terreno</option>
+                        <option>Ponto Comercial</option>
+                    </select>
+                </div>
+
+                <div class="content-area">
+                    <div id="properties-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🏠</div>
+                            <h3>Nenhuma propriedade encontrada</h3>
+                            <p>Comece adicionando sua primeira propriedade</p>
+                            <button class="btn btn-primary" onclick="openPropertyModal()">+ Nova Propriedade</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clients Page -->
+            <div id="clients-page" class="page" style="display: none;">
+                <div class="page-header">
+                    <h1 class="page-title">Clientes</h1>
+                    <p class="page-subtitle">Gerencie seus clientes e contatos</p>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
+                </div>
+
+                <div class="search-filters">
+                    <input type="text" class="form-control" placeholder="Buscar clientes..." style="flex: 1; min-width: 200px;">
+                    <select class="form-control">
+                        <option>Todos os Tipos</option>
+                        <option>Inquilino</option>
+                        <option>Comprador</option>
+                        <option>Proprietário</option>
+                    </select>
+                </div>
+
+                <div class="content-area">
+                    <div id="clients-list">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <h3>Nenhum cliente encontrado</h3>
+                            <p>Comece adicionando seu primeiro cliente</p>
+                            <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Pages (placeholder) -->
+            <div id="contracts-page" class="page" style="display: none;">
+                <div class="page-header">
+                    <h1 class="page-title">Contratos</h1>
+                    <p class="page-subtitle">Gerencie contratos de locação e venda</p>
+                </div>
+                <div class="content-area">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>Em desenvolvimento</h3>
+                        <p>Esta funcionalidade será implementada em breve</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="maintenance-page" class="page" style="display: none;">
+                <div class="page-header">
+                    <h1 class="page-title">Manutenções</h1>
+                    <p class="page-subtitle">Controle de manutenções dos imóveis</p>
+                </div>
+                <div class="content-area">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔧</div>
+                        <h3>Em desenvolvimento</h3>
+                        <p>Esta funcionalidade será implementada em breve</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="reports-page" class="page" style="display: none;">
+                <div class="page-header">
+                    <h1 class="page-title">Relatórios</h1>
+                    <p class="page-subtitle">Relatórios e análises</p>
+                </div>
+                <div class="content-area">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <h3>Em desenvolvimento</h3>
+                        <p>Esta funcionalidade será implementada em breve</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Client Modal -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Novo Cliente</h2>
+                <span class="close" onclick="closeClientModal()">&times;</span>
+            </div>
+            <form id="clientForm">
+                <div class="form-group">
+                    <label class="form-label">Nome *</label>
+                    <input type="text" class="form-control" id="clientName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <input type="email" class="form-control" id="clientEmail" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Telefone</label>
+                    <input type="tel" class="form-control" id="clientPhone">
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn" onclick="closeClientModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Salvar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Property Modal -->
+    <div id="propertyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Nova Propriedade</h2>
+                <span class="close" onclick="closePropertyModal()">&times;</span>
+            </div>
+            <form id="propertyForm">
+                <div class="form-group">
+                    <label class="form-label">Endereço *</label>
+                    <input type="text" class="form-control" id="propertyAddress" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cidade *</label>
+                    <input type="text" class="form-control" id="propertyCity" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Estado *</label>
+                    <input type="text" class="form-control" id="propertyState" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">CEP</label>
+                    <input type="text" class="form-control" id="propertyZipCode">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Preço *</label>
+                    <input type="number" class="form-control" id="propertyPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status *</label>
+                    <select class="form-control" id="propertyStatus" required>
+                        <option value="">Selecione o status</option>
+                        <option value="Alugado">Alugado</option>
+                        <option value="Não Alugado">Não Alugado</option>
+                        <option value="À Venda">À Venda</option>
+                        <option value="Em Negociação">Em Negociação</option>
+                        <option value="Manutenção">Manutenção</option>
+                        <option value="Vazio">Vazio</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo *</label>
+                    <select class="form-control" id="propertyType" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="Imóvel">Imóvel</option>
+                        <option value="Terreno">Terreno</option>
+                        <option value="Ponto Comercial">Ponto Comercial</option>
+                    </select>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn" onclick="closePropertyModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Salvar Propriedade</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all nav items
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(page => page.style.display = 'none');
+                
+                // Show selected page
+                const pageId = this.dataset.page + '-page';
+                document.getElementById(pageId).style.display = 'block';
+                
+                // Load data for the page
+                if (this.dataset.page === 'clients') {
+                    loadClients();
+                } else if (this.dataset.page === 'properties') {
+                    loadProperties();
+                }
+            });
+        });
+
+        // Client Modal Functions
+        function openClientModal() {
+            document.getElementById('clientModal').style.display = 'block';
+        }
+
+        function closeClientModal() {
+            document.getElementById('clientModal').style.display = 'none';
+            document.getElementById('clientForm').reset();
+        }
+
+        // Property Modal Functions
+        function openPropertyModal() {
+            document.getElementById('propertyModal').style.display = 'block';
+        }
+
+        function closePropertyModal() {
+            document.getElementById('propertyModal').style.display = 'none';
+            document.getElementById('propertyForm').reset();
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const clientModal = document.getElementById('clientModal');
+            const propertyModal = document.getElementById('propertyModal');
+            
+            if (event.target === clientModal) {
+                closeClientModal();
+            }
+            if (event.target === propertyModal) {
+                closePropertyModal();
+            }
+        }
+
+        // Client Form Submission
+        document.getElementById('clientForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const clientData = {
+                name: document.getElementById('clientName').value,
+                email: document.getElementById('clientEmail').value,
+                phone: document.getElementById('clientPhone').value
+            };
+
+            try {
+                const response = await fetch('/api/clients', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(clientData)
+                });
+
+                if (response.ok) {
+                    showAlert('Cliente adicionado com sucesso!', 'success');
+                    closeClientModal();
+                    loadClients();
+                } else {
+                    showAlert('Erro ao adicionar cliente', 'error');
+                }
+            } catch (error) {
+                showAlert('Erro ao conectar com o servidor', 'error');
+            }
+        });
+
+        // Property Form Submission
+        document.getElementById('propertyForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const propertyData = {
+                address: document.getElementById('propertyAddress').value,
+                city: document.getElementById('propertyCity').value,
+                state: document.getElementById('propertyState').value,
+                zip_code: document.getElementById('propertyZipCode').value,
+                price: parseFloat(document.getElementById('propertyPrice').value),
+                status: document.getElementById('propertyStatus').value,
+                property_type: document.getElementById('propertyType').value
+            };
+
+            try {
+                const response = await fetch('/api/properties', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(propertyData)
+                });
+
+                if (response.ok) {
+                    showAlert('Propriedade adicionada com sucesso!', 'success');
+                    closePropertyModal();
+                    loadProperties();
+                } else {
+                    showAlert('Erro ao adicionar propriedade', 'error');
+                }
+            } catch (error) {
+                showAlert('Erro ao conectar com o servidor', 'error');
+            }
+        });
+
+        // Load Clients
+        async function loadClients() {
+            try {
+                const response = await fetch('/api/clients');
+                const data = await response.json();
+                
+                const clientsList = document.getElementById('clients-list');
+                
+                if (data.clients && data.clients.length > 0) {
+                    clientsList.innerHTML = data.clients.map(client => `
+                        <div class="list-item">
+                            <div class="item-info">
+                                <h4>${client.name}</h4>
+                                <p>Email: ${client.email}</p>
+                                ${client.phone ? `<p>Telefone: ${client.phone}</p>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    clientsList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <h3>Nenhum cliente encontrado</h3>
+                            <p>Comece adicionando seu primeiro cliente</p>
+                            <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('clients-list').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h3>Erro ao carregar clientes</h3>
+                        <p>Verifique sua conexão e tente novamente</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Load Properties
+        async function loadProperties() {
+            try {
+                const response = await fetch('/api/properties');
+                const data = await response.json();
+                
+                const propertiesList = document.getElementById('properties-list');
+                
+                if (data.properties && data.properties.length > 0) {
+                    propertiesList.innerHTML = data.properties.map(property => `
+                        <div class="list-item">
+                            <div class="item-info">
+                                <h4>${property.address}</h4>
+                                <p>${property.city}, ${property.state} ${property.zip_code || ''}</p>
+                                <p>Preço: R$ ${property.price.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+                                <p>Status: ${property.status} | Tipo: ${property.property_type}</p>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    propertiesList.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🏠</div>
+                            <h3>Nenhuma propriedade encontrada</h3>
+                            <p>Comece adicionando sua primeira propriedade</p>
+                            <button class="btn btn-primary" onclick="openPropertyModal()">+ Nova Propriedade</button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('properties-list').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h3>Erro ao carregar propriedades</h3>
+                        <p>Verifique sua conexão e tente novamente</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Show Alert
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            
+            document.querySelector('.main-content').insertBefore(alert, document.querySelector('.main-content').firstChild);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
